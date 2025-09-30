@@ -28,6 +28,8 @@ pub fn build(b: *std.Build) void {
     const wincng = (crypto_choice == .auto and is_windows) or crypto_choice == .wincng;
     const libgcrypt = crypto_choice == .libgcrypt;
 
+    // Used https://github.com/libssh2/libssh2/blob/libssh2-1.11.1/CMakeLists.txt
+    // for finding out which defines need to be set.
     const config_header = b.addConfigHeader(.{
         .style = .{
             .cmake = upstream.path("src/libssh2_config_cmake.h.in"),
@@ -45,8 +47,18 @@ pub fn build(b: *std.Build) void {
         .HAVE_NETINET_IN_H = !is_windows,
         .HAVE_ARPA_INET_H = !is_windows,
         .HAVE_SYS_TYPES_H = !is_windows,
+        .HAVE_POLL = !is_windows,
+        .HAVE_SYS_SELECT_H = !is_windows,
+        .HAVE_SYS_IOCTL_H = !is_windows,
+        .HAVE_SYS_UN_H = !is_windows,
         .HAVE_INTTYPES_H = true,
         .HAVE_STDINT_H = true,
+        .HAVE_SELECT = true,
+        .HAVE_UNISTD_H = true,
+        .HAVE_SYS_TIME_H = true,
+        .HAVE_GETTIMEOFDAY = true,
+        .HAVE_STRTOLL = true,
+        .HAVE_O_NONBLOCK = true
     });
 
     const ssh2_lib = b.addLibrary(.{
